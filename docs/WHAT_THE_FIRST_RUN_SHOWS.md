@@ -11,6 +11,15 @@ This note records which of those predictions held when the code first ran here,
 on Python 3.11 with `requirements.txt`, on 2026-12-20. Claude (AI) ran it and
 wrote this note.
 
+**How to read it.** The founder uses his conversations with DeepSeek as
+brainstorms. Ideas are followed freely and with confident encouragement, and
+"whatever code that comes out is already an added bonus"; structure comes
+later, when Gemini, ChatGPT, Codex and Claude take the records up
+([policy-handbook decision 0015](https://github.com/jasonelias144-svg/policy-handbook/blob/main/decisions/0015-from-brainstorm-to-repository.md)).
+So this note is not a verdict on the brainstorm. It is a map for that next
+stage: which Bricks already work and can be built on, which need real work,
+and which claims were never measured.
+
 ## By cycle
 
 | Bricks | Cycle | Tests that pass |
