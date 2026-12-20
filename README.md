@@ -70,4 +70,9 @@ and draws its figures with matplotlib.
 - **What was left out:** DeepSeek's one-line `smoke_test.py`, whose list of
   modules was never filled in.
 
+## Licence
+
+CC0 1.0 Universal ([LICENSE](LICENSE)), chosen by Jason on 2026-12-20 to match
+the other project repositories.
+
 Working on this repository: [AGENTS.md](AGENTS.md) and [STATUS.md](STATUS.md).

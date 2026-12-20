@@ -12,12 +12,13 @@ DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
 ## Next
 
 1. Repair the failures, starting with the interface mismatches in Bricks 3 to 9 that carry forward. Each repair takes its tests off the list.
-2. Connect Mycelia with the work it grew alongside: Glion's MycoNet and MycoLink Bricks (Glion repository), and the separate `MycoNet` repository, which is still empty.
+2. Connect Mycelia with the work it grew alongside: Gemini's MycoNet and MycoLink, which are moving from the Glion repository into the separate `MycoNet` repository.
 
 ## Open questions
 
-- For Jason: the licence. The other project repositories are CC0 1.0; the Mycelia record names none.
+- None.
 
 ## Log
 
+- 2026-12-20 UTC · Claude (AI): Jason chose CC0 1.0. The licence went to `main` alone as the first commit, and the Bricks follow in a pull request.
 - 2026-12-20 UTC · Claude (AI): took the 37 Bricks from the conversation record at Jason's request, ran their tests for the first time, and recorded which fail.
