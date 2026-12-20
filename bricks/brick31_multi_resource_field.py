@@ -165,3 +165,283 @@ class MultiResourceField:
             f = self._fields[resource]
             f.grid += rng.normal(0, sigma, f.grid.shape)
             f.grid = np.clip(f.grid, 0.0, None)
+
+
+# ============================================================
+# Validation Tests
+# ============================================================
+
+def test_default_resources():
+    """Default resources = ['carbon', 'nitrogen']."""
+    f = MultiResourceField(100, 100)
+    assert f.resource_names() == ["carbon", "nitrogen"]
+    print(f"  PASS default resources    {f.resource_names()}")
+
+
+def test_custom_resources():
+    """Custom resource list accepted."""
+    f = MultiResourceField(100, 100,
+                            resources=["carbon", "nitrogen", "water", "phosphorus"])
+    assert f.resource_names() == ["carbon", "nitrogen", "water", "phosphorus"]
+    print(f"  PASS custom resources     {len(f.resources)} resources")
+
+
+def test_sample_total_and_per_resource():
+    """sample() returns total; sample(resource=) returns specific."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=2.0, sigma=10.0, resource="nitrogen")
+    carbon = f.sample(50, 50, "carbon")
+    nitrogen = f.sample(50, 50, "nitrogen")
+    total = f.sample(50, 50)
+    assert abs(carbon - 1.0) < 1e-6
+    assert abs(nitrogen - 2.0) < 1e-6
+    assert abs(total - 3.0) < 1e-6
+    print(f"  PASS sample total + per   C={carbon:.2f} N={nitrogen:.2f} "
+          f"total={total:.2f}")
+
+
+def test_sample_all():
+    """sample_all returns dict of all resources."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=2.0, sigma=10.0, resource="nitrogen")
+    all_vals = f.sample_all(50, 50)
+    assert abs(all_vals["carbon"] - 1.0) < 1e-6
+    assert abs(all_vals["nitrogen"] - 2.0) < 1e-6
+    print(f"  PASS sample_all           { {k: round(v, 2) for k,v in all_vals.items()} }")
+
+
+def test_consume_specific_resource():
+    """consume(resource='carbon') only reduces carbon, not nitrogen."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=2.0, sigma=10.0, resource="nitrogen")
+    c_before = f.sample(50, 50, "carbon")
+    n_before = f.sample(50, 50, "nitrogen")
+    f.consume(50, 50, 0.5, resource="carbon")
+    c_after = f.sample(50, 50, "carbon")
+    n_after = f.sample(50, 50, "nitrogen")
+    assert c_after < c_before, "carbon not consumed"
+    assert abs(n_after - n_before) < 1e-9, \
+        f"nitrogen affected: {n_before:.3f} -> {n_after:.3f}"
+    print(f"  PASS consume specific     C {c_before:.2f}->{c_after:.2f} "
+          f"N unchanged")
+
+
+def test_consume_proportional():
+    """consume() without resource consumes proportionally across resources."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=2.0, sigma=10.0, resource="nitrogen")
+    # Total = 3.0, C = 1.0, N = 2.0
+    # Consume 0.3 → C loses 0.1, N loses 0.2
+    f.consume(50, 50, 0.3)
+    c_after = f.sample(50, 50, "carbon")
+    n_after = f.sample(50, 50, "nitrogen")
+    assert abs(c_after - 0.9) < 1e-3, f"C={c_after}"
+    assert abs(n_after - 1.8) < 1e-3, f"N={n_after}"
+    print(f"  PASS consume proportional C={c_after:.2f}, N={n_after:.2f}")
+
+
+def test_add_gaussian_default_all():
+    """add_gaussian without resource adds to all resources."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0)
+    for r in f.resources:
+        assert abs(f.sample(50, 50, r) - 1.0) < 1e-6, \
+            f"{r}={f.sample(50, 50, r)}"
+    print(f"  PASS gaussian to all      both resources at 1.0")
+
+
+def test_grid_property_is_sum():
+    """field.grid returns sum of all resources."""
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=2.0, sigma=10.0, resource="nitrogen")
+    grid = f.grid
+    assert abs(grid[50, 50] - 3.0) < 1e-6, f"grid[50,50]={grid[50,50]}"
+    print(f"  PASS grid is sum          grid[50,50]={grid[50,50]:.2f}")
+
+
+def test_resource_grid_mutable():
+    """resource_grid() returns mutable grid for direct manipulation."""
+    f = MultiResourceField(100, 100)
+    grid = f.resource_grid("carbon")
+    grid[50, 50] = 5.0
+    assert abs(f.sample(50, 50, "carbon") - 5.0) < 1e-9
+    print(f"  PASS resource_grid mutable  set grid[50,50]=5.0, "
+          f"sample=5.0")
+
+
+def test_backward_compat_with_nutrient_agent():
+    """A HyphalAgent from Brick 1 can operate on MultiResourceField
+    as if it were NutrientField."""
+    from brick1_hyphal_agent import HyphalAgent
+
+    # Build a MultiResourceField with a source to the east
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(80, 50, amplitude=10.0, sigma=15.0)   # both resources
+
+    agent = HyphalAgent(20, 50, heading=0.0, speed=0.5, noise=0.02,
+                         consumption_rate=0.01)
+    for _ in range(200):
+        agent.step(f)
+
+    assert agent.x > 40, \
+        f"agent didn't chemotax: x={agent.x:.1f}"
+    print(f"  PASS backward compat      agent x={agent.x:.1f}")
+
+
+def test_totals():
+    """total() and total_all() report totals correctly."""
+    f = MultiResourceField(100, 100, resolution=1.0)
+    f.add_gaussian(50, 50, amplitude=5.0, sigma=5.0, resource="carbon")
+    f.add_gaussian(50, 50, amplitude=3.0, sigma=5.0, resource="nitrogen")
+    c_total = f.total("carbon")
+    n_total = f.total("nitrogen")
+    all_total = f.total()
+    all_dict = f.total_all()
+    assert abs(all_total - (c_total + n_total)) < 1e-6
+    assert abs(all_dict["carbon"] - c_total) < 1e-6
+    assert abs(all_dict["nitrogen"] - n_total) < 1e-6
+    print(f"  PASS totals               C={c_total:.1f} N={n_total:.1f} "
+          f"total={all_total:.1f}")
+
+
+def test_empty_field_depletion():
+    """Consuming from an empty field returns 0."""
+    f = MultiResourceField(100, 100, initial=0.0)
+    consumed = f.consume(50, 50, 1.0)
+    assert consumed == 0.0
+    consumed_r = f.consume(50, 50, 1.0, resource="carbon")
+    assert consumed_r == 0.0
+    print(f"  PASS empty field          consumed=0.0")
+
+
+def test_noise_per_resource():
+    """add_noise affects only specified resource (or all if None)."""
+    f = MultiResourceField(100, 100, initial=0.5)
+    c_before = f.total("carbon")
+    n_before = f.total("nitrogen")
+    f.add_noise(sigma=0.5, resource="carbon", seed=0)
+    c_after = f.total("carbon")
+    n_after = f.total("nitrogen")
+    assert c_after != c_before, "carbon noise didn't apply"
+    assert abs(n_after - n_before) < 1e-9, "nitrogen should be untouched"
+    print(f"  PASS noise per resource  carbon changed, nitrogen unchanged")
+
+
+def test_meaningful_trade_setup():
+    """Demonstrate: multi-resource field enables meaningful trade —
+    tomato (prefers carbon), bean (prefers nitrogen), two resources."""
+    f = MultiResourceField(100, 100)
+    # Carbon source west, nitrogen source east
+    f.add_gaussian(20, 50, amplitude=10.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(80, 50, amplitude=10.0, sigma=10.0, resource="nitrogen")
+
+    # A tomato at west sees rich carbon, poor nitrogen
+    west_c = f.sample(20, 50, "carbon")
+    west_n = f.sample(20, 50, "nitrogen")
+    # A bean at east sees poor carbon, rich nitrogen
+    east_c = f.sample(80, 50, "carbon")
+    east_n = f.sample(80, 50, "nitrogen")
+
+    assert west_c > 5 and west_n < 0.1, \
+        f"west should be C-rich: C={west_c:.2f} N={west_n:.2f}"
+    assert east_n > 5 and east_c < 0.1, \
+        f"east should be N-rich: C={east_c:.2f} N={east_n:.2f}"
+    print(f"  PASS meaningful trade    west: C={west_c:.1f} N={west_n:.1f}, "
+          f"east: C={east_c:.1f} N={east_n:.1f}")
+
+
+def test_determinism():
+    """Same setup → same resource values."""
+    def run():
+        f = MultiResourceField(100, 100)
+        f.add_gaussian(50, 50, amplitude=1.5, sigma=8.0, resource="carbon")
+        f.add_gaussian(30, 40, amplitude=2.5, sigma=6.0, resource="nitrogen")
+        f.consume(50, 50, 0.3)
+        return (
+            round(f.sample(50, 50, "carbon"), 6),
+            round(f.sample(50, 50, "nitrogen"), 6),
+            round(f.total(), 4),
+        )
+    r1 = run()
+    r2 = run()
+    assert r1 == r2, f"nondeterministic: {r1} vs {r2}"
+    print(f"  PASS determinism          {r1}")
+
+
+def test_interface_consistent():
+    """Expected methods present."""
+    f = MultiResourceField(100, 100)
+    for m in ("sample", "sample_all", "consume", "add_gaussian",
+              "add_resource_gaussian", "total", "total_all",
+              "resource_names", "resource_grid", "add_noise"):
+        assert hasattr(f, m) and callable(getattr(f, m)), f"missing {m}"
+    for attr in ("width", "height", "resolution", "resources", "grid"):
+        assert hasattr(f, attr)
+    print("  PASS interface consistent")
+
+
+def run_all_tests():
+    print("=" * 72)
+    print(" Brick 31 — Multi-Resource Field Validation")
+    print("=" * 72)
+    test_default_resources()
+    test_custom_resources()
+    test_sample_total_and_per_resource()
+    test_sample_all()
+    test_consume_specific_resource()
+    test_consume_proportional()
+    test_add_gaussian_default_all()
+    test_grid_property_is_sum()
+    test_resource_grid_mutable()
+    test_backward_compat_with_nutrient_agent()
+    test_totals()
+    test_empty_field_depletion()
+    test_noise_per_resource()
+    test_meaningful_trade_setup()
+    test_determinism()
+    test_interface_consistent()
+    print("=" * 72)
+    print(" All tests passed.")
+    print("=" * 72)
+
+
+# ============================================================
+# Demo
+# ============================================================
+
+def demo():
+    """Two-panel visualization:
+    Left:  carbon distribution (west-rich)
+    Right: nitrogen distribution (east-rich)
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
+
+    f = MultiResourceField(100, 100)
+    f.add_gaussian(20, 50, amplitude=10.0, sigma=10.0, resource="carbon")
+    f.add_gaussian(80, 50, amplitude=10.0, sigma=10.0, resource="nitrogen")
+    f.add_gaussian(50, 50, amplitude=1.0, sigma=5.0)   # small commons
+
+    for ax, res, cmap in [(axes[0], "carbon", "YlOrRd"),
+                           (axes[1], "nitrogen", "YlGnBu")]:
+        im = ax.imshow(f.resource_grid(res).T, origin="lower",
+                       extent=[0, 100, 0, 100], cmap=cmap)
+        plt.colorbar(im, ax=ax, label=res)
+        ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_title(f"{res} distribution")
+        ax.set_aspect("equal")
+
+    plt.suptitle("Brick 31 — Multi-Resource Field "
+                 "(carbon west, nitrogen east)",
+                 fontsize=13)
+    plt.tight_layout()
+    plt.show()
+
+
+if __name__ == "__main__":
+    run_all_tests()
+    # demo()   # uncomment to visualize
