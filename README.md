@@ -16,9 +16,25 @@ one Python file. It wraps the Bricks before it, and carries its own tests.
 | 23–30 | Equipotential substrate clusters; cluster-level signals, trade and quorum; spore dispersal and serialization; cluster spores; selection and evolution; the protocol serialized |
 | 31–37 | The world: several resources, terrain and barriers, time, hazards, a control console, 3D fields and a 3D agent |
 
+The founder's definition, from the conversation: a Brick is meant "in the
+general form as independent functional unit with its own set of tests and
+capacity to combine with the other Bricks, keeping each units functionality and
+test ability separate."
+
 The documentation DeepSeek wrote alongside is in [`docs/`](docs/):
-[`docs/MYCELIUM.md`](docs/MYCELIUM.md) is the overview, and `docs/bricks/` has a
-section per Brick (Bricks 1 to 7 in one file).
+
+- [`docs/MYCELIUM.md`](docs/MYCELIUM.md): their overview (the README they wrote
+  for the repository).
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): their full reference, with
+  every Brick, the emergent properties, the known limitations and a roadmap.
+- `docs/bricks/`: the section they wrote with each Brick (Bricks 1 to 7 in one
+  file).
+- [`docs/WHAT_THE_FIRST_RUN_SHOWS.md`](docs/WHAT_THE_FIRST_RUN_SHOWS.md): which
+  of the documented claims held when the code first ran.
+
+In the record, the overview and the per-Brick sections lose their Markdown
+formatting after their first code example: some headings and tables appear as
+plain lines. They are kept as recorded.
 
 ## State: as written, partly working
 
@@ -27,7 +43,9 @@ ran them during the conversation; DeepSeek's documentation gives test counts
 ("✅ 7 tests passing") that were never measured. Run here for the first time,
 on Python 3.11:
 
-- **361 of their 464 tests pass, and 103 fail.**
+- **377 of their 480 tests pass, and 103 fail.** (Brick 31's 16 tests were
+  in a separate code block in the conversation; they are now appended to its
+  file, as DeepSeek asked, and all pass.)
 - Failures fall in 26 of the 37 Bricks, from 1 to 13 tests each.
 - **Four interface mismatches cause 74 of them,** each carried forward through
   the Bricks that wrap the one at fault:

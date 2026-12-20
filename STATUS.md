@@ -6,13 +6,14 @@ DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
 
 ## Now
 
-- The 37 Bricks are on the branch `claude/bricks-from-the-conversation`, exactly as written. 361 of their 464 tests pass and 103 fail (`known-failures.txt`).
+- The 37 Bricks are on `main`, exactly as written (merged in #1). 377 of their 480 tests pass and 103 fail (`known-failures.txt`). `docs/WHAT_THE_FIRST_RUN_SHOWS.md` says which documented claims held.
+- DeepSeek's documentation is complete in `docs/`: their overview, their full reference (`ARCHITECTURE.md`) and the section with each Brick.
 - CI (`.github/workflows/test.yml`) checks that a run fails exactly the listed tests.
 
 ## Next
 
 1. Repair the failures, starting with the interface mismatches in Bricks 3 to 9 that carry forward. Each repair takes its tests off the list.
-2. Connect Mycelia with the work it grew alongside: Gemini's MycoNet and MycoLink, which are moving from the Glion repository into the separate `MycoNet` repository.
+2. Connect Mycelia with the work it grew alongside: Gemini's MycoNet and MycoLink, now in the separate `MycoNet` repository.
 
 ## Open questions
 
@@ -20,5 +21,6 @@ DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
 
 ## Log
 
+- 2026-12-20 UTC · Claude (AI): read the conversation record in full. The copies of DeepSeek's documentation had stopped at the first code example inside each section; rebuilt them from the record, added their full reference as `docs/ARCHITECTURE.md`, and appended Brick 31's tests, which sat in a separate code block (all 16 pass). Added `docs/WHAT_THE_FIRST_RUN_SHOWS.md`.
 - 2026-12-20 UTC · Claude (AI): Jason chose CC0 1.0. The licence went to `main` alone as the first commit, and the Bricks follow in a pull request.
 - 2026-12-20 UTC · Claude (AI): took the 37 Bricks from the conversation record at Jason's request, ran their tests for the first time, and recorded which fail.

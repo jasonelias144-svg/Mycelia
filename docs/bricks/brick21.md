@@ -78,3 +78,119 @@ def run_amplified_quorum_scenario(
     quorum_sensor=None, metrics=None,
     ledger=None, rate_penalty=1.0, reliability_bonus=1.0)
     # same return shape as Brick 19's runner + "cascade_events"
+```
+
+Design decisions
+
+Decision Rationale
+compute_partner_weight as module-level function Pure: takes ledger + endpoint ID, returns weight.  Easy to test in isolation
+Weight from rate_history mean Ledger tracks rates applied per proposer (Brick 20).  Mean → reliability → weight.  No trust model lookup needed — rate history IS the trust evidence for this purpose
+Weight in [1.0, 2.0] Bonus=1.0 default.  Trusted partner counts as 2 strangers.  Higher bonus possible if desired; lower bonus = subtle effect
+Threshold applied to WEIGHTED SUM Replace len(distinct) >= threshold with sum(weights) >= threshold.  Backward compat: all weights 1.0 → sum ≡ count
+min_distinct_endpoints=1 New safety guard.  Prevents a single very-trusted endpoint (weight 2.0) from firing threshold 2.0 alone.  Set to 1 by default (allows it); set to 2 for stricter behavior
+Cascade reduces threshold, not boosts signal Threshold modulation is cleaner: pine still needs its own observations, but the bar is lower.  Biologically: defense priming reduces response latency, not the stimulus
+Cascade detection via field.get(r, cascade_channel) > 0 Direct field read, not through receive.  receive uses species sensitivities; cascade is a separate channel.  Field read is the natural detector
+Cascade emitted from each participant Each endpoint that contributed to the quorum emits a cascade signal from its root.  More endpoints → stronger cascade (more emit).  Matches collective "broadcast" biology
+Cascade duration > window Cascade duration 20+ means it persists past the current fire window.  Ensures cascade has time to propagate + another species to observe + fire before cascade expires
+cascade_threshold_factor=0.7 30% threshold reduction.  With 4 pines (threshold 5), 4*1.0 = 4.0 < 5 normal, but ≥ 3.5 reduced → fires.  Tunable factor for different sensitivities
+Cascade skips the firing species for other_species in species_quorum_thresholds: if other_species != species_name — the firing species doesn't reduce its own threshold.  Otherwise cooldown + self-cascade → immediate refire (bad)
+rate_history optional compute_partner_weight handles missing rate_history attribute gracefully (returns 1.0).  Allows using TradeLedger (Brick 17) without pricing
+Runner auto-populates weights from ledger If ledger passed to runner, weights computed and set automatically.  Explicit set_partner_weight still available for manual control (tests use it)
+
+Validation
+
+Test Proves
+test_partner_weight_from_history Exact math: A=1.95 (rate 1.05, penalty 1.0), B=1.50, C=1.08
+test_partner_weight_no_history Unknown endpoint → weight 1.0
+test_partner_weight_zero_penalty rate_penalty=0 → weight = 1 + bonus = 2.0 (max)
+test_trusted_partner_fires_alone Key test: trusted (weight 2.0) fires at step 1 with n=1; stranger fires at step 2 with n=2
+test_trusted_partner_fires_earlier_than_stranger Same scenario, timing comparison: trusted @1 < stranger @2
+test_cascade_reduces_threshold Key test: tomato fires @2, cascade arrives, pine fires @8 (threshold 5 → 3.5, 4 pines suffice)
+test_cascade_disabled_pine_doesnt_fire Control: cascade OFF → 4 pines < 5 threshold, pine never fires
+test_cascade_emits_signal Cascade signal observable in field: total ~0.9 (3 participants × 0.3)
+test_cascade_requires_species_fire No fire → no cascade.  Isolation test
+test_backward_compat_no_weights All weights 1.0 + cascade disabled → behaves identically to Brick 19 (n_endpoints=2 for threshold 2)
+test_determinism Same setup → identical events
+test_interface_consistent All expected methods present
+
+Key architectural properties guaranteed by the tests:
+
+· Weighting is exact.  Weight computation verified to 1e-9 precision
+  (1.95, 1.50, 1.08).  No approximations.
+· Timing difference is measurable.  Trusted partner fires at step 1
+  vs stranger at step 2 — one step ahead.  With 2 endpoints, this is
+  the tightest possible gap.  The difference would be larger with
+  more endpoints.
+· Cascade is real.  Pine doesn't fire in cascade-OFF (4 pines < 5
+  threshold), fires in cascade-ON (4 pines ≥ 3.5 threshold).  The
+  threshold reduction is the load-bearing mechanism.
+· Cascade is only triggered by species fire.  No fire → no cascade.
+  Isolation verified.
+· Backward compatible.  All weights 1.0 + cascade disabled →
+  identical to Brick 19 (n_endpoints=2 fires at threshold 2).
+
+Composition hooks
+
+Downstream: Brick 22 (Damage + Quorum) will use cascade events +
+quorum events to analyze how substrate damage affects collective
+response.  When substrate is damaged (Brick 13), cascade signals may
+not propagate → other species never wake → collective defense fails.
+
+Upstream: AmplificationQuorumSensor consumes:
+
+· Brick 19's SpeciesQuorumSensor (via inheritance)
+· Brick 20's PricingLedger.rate_history (via compute_partner_weight)
+· Brick 18's _mini_substrate, _compute_endpoint_positions
+· Brick 17's TradeLedger (for basic ledger support)
+
+Cross-brick interactions now enabled:
+
+· Brick 20 (trust-gated trade) → rate_history → weight → quorum
+  timing.  Trade history affects collective response.  A colony
+  with well-established trade relationships fires quorums faster than
+  a colony of strangers.
+· Brick 19 (species thresholds) → each species' threshold can be
+  reduced by cascade.  Pine (threshold 5) → 3.5 after tomato cascade.
+· Brick 18 (metrics) → delivery_ratio + latency now measurable
+  for cascade signals too (via ProtocolMetrics if extended)
+· Brick 13 (edge damage) → if substrate has broken edges, cascade
+  signal may not propagate → other species never wake.  Substrate
+  damage → cascade failure → no collective defense.
+
+Experiments
+
+1. demo() — two panels:
+   · Left: weighted vs unweighted 2-tomato scenario.  Trusted fires at
+     step 1; unweighted at step 2.  Vertical lines mark fires.
+   · Right: cascade enabled vs disabled, 3 tomatoes + 4 pines.  Pine
+     defense: OFF → stays 0; ON → spikes at step ~8.
+2. Increase reliability_bonus to 2.0.  Trusted partner weight
+   becomes 3.0.  Threshold 2.0 is easily exceeded by a single trusted
+   partner.  Even threshold 5 can be met with 2 trusted partners.
+   Trust effect scales with bonus.
+3. Set cascade_threshold_factor=0.5.  Half thresholds.  Pine
+   needs only 2.5 weighted pines (2.5 pines < 4).  Fires much faster.
+   Cascade effect scales with factor.
+4. Set cascade_duration=5.  Cascade expires quickly.  Pine must
+   fire within 5 steps of cascade arrival.  If pine is far (slow
+   propagation), may not fire in time.  Cascade is time-limited
+   alert.
+5. Chain cascade: 3 tomatoes + 3 beans + 3 pines.  Tomato fires →
+   cascade → bean threshold reduced (3 → 2.1) → bean fires → cascade
+   → pine threshold reduced (5 → 3.5) → pine fires.  Multi-step
+   cascade chain.  Each species wakes the next.
+6. Combine with Brick 13 (edge damage): after tomato fires, break
+   an edge between tomatoes and pines.  Cascade cannot propagate.
+   Pine never fires.  Substrate damage blocks collective defense.
+   This is the final cross-brick interaction — the "damage" brick
+   meets the "collective" brick and reveals a vulnerability.
+7. Compare full protocol scenarios: run run_amplified_quorum_scenario
+   with the FULL stack — Brick 17 trade (to build rate_history),
+   Brick 20 pricing, Brick 21 cascade.  Scenario: multiple rounds of
+   trade followed by an attack.  Expected: colonies that traded many
+   times fire quorums faster than fresh colonies.  The economic
+   history becomes collective memory.
+8. Asymmetric trust + cascade: only some endpoints have high
+   weight (trusted), others low.  Test: does the presence of ONE
+   trusted partner (weight 2.0) change fire timing even with mixed
+   crew?  Quantifies "trust anchoring."
