@@ -40,8 +40,11 @@ plain lines. They are kept as recorded.
 
 The Bricks are kept exactly as DeepSeek wrote them in the conversation. Nobody
 ran them during the conversation; DeepSeek's documentation gives test counts
-("✅ 7 tests passing") that were never measured. Run here for the first time,
-on Python 3.11:
+("✅ 7 tests passing") that were never measured. That fits how the founder
+works with DeepSeek: the conversations are brainstorms, and the code that
+comes out of them is a bonus, to be given structure later
+([decision 0015](https://github.com/jasonelias144-svg/policy-handbook/blob/main/decisions/0015-from-brainstorm-to-repository.md)).
+Run here for the first time, on Python 3.11:
 
 - **377 of their 480 tests pass, and 103 fail.** (Brick 31's 16 tests were
   in a separate code block in the conversation; they are now appended to its
