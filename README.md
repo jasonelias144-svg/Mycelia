@@ -1,0 +1,78 @@
+# Mycelia
+
+An artificial mycelial network, built one Brick at a time.
+
+The founder designed it with DeepSeek in the conversation
+`014-06-00-DPSK-Mycelia` (December 2026). They started from Kristina Šekrst's
+paper "Fungal Memory and Minimal Cognition" (Topics in Cognitive Science) and
+later papers. DeepSeek wrote the code and named the repository. Each Brick is
+one Python file. It wraps the Bricks before it, and carries its own tests.
+
+| Bricks | What they add |
+|---|---|
+| 1–7 | A hyphal tip that senses and climbs a nutrient gradient; energy and integrity kept in a viability band; structural memory; branching; transport along the network; a Spitzenkörper-like steering centre; the assembled baseline |
+| 8–13 | Damage and healing; learning at network scale; adaptive transport; anastomosis (hyphae fusing); pruning and recycling; length- and thickness-dependent damage |
+| 14–22 | Plants as endpoints; a signal field; trust and the cost of trading; resource exchange; collective response; multi-species quorum; trust-gated trade; quorum amplification; damage with quorum |
+| 23–30 | Equipotential substrate clusters; cluster-level signals, trade and quorum; spore dispersal and serialization; cluster spores; selection and evolution; the protocol serialized |
+| 31–37 | The world: several resources, terrain and barriers, time, hazards, a control console, 3D fields and a 3D agent |
+
+The documentation DeepSeek wrote alongside is in [`docs/`](docs/):
+[`docs/MYCELIUM.md`](docs/MYCELIUM.md) is the overview, and `docs/bricks/` has a
+section per Brick (Bricks 1 to 7 in one file).
+
+## State: as written, partly working
+
+The Bricks are kept exactly as DeepSeek wrote them in the conversation. Nobody
+ran them during the conversation; DeepSeek's documentation gives test counts
+("✅ 7 tests passing") that were never measured. Run here for the first time,
+on Python 3.11:
+
+- **361 of their 464 tests pass, and 103 fail.**
+- Failures fall in 26 of the 37 Bricks, from 1 to 13 tests each.
+- **Four interface mismatches cause 74 of them,** each carried forward through
+  the Bricks that wrap the one at fault:
+
+  | Failures | Mismatch |
+  |---:|---|
+  | 36 | Later Bricks call `sense_gradient` on Brick 3's `StructuralMemory`, which doesn't pass it through |
+  | 16 | The 3D Bricks give `MultiResourceField.add_gaussian` a `z` it doesn't take |
+  | 11 | A `Mycelium` is unpacked as if it were a tuple |
+  | 11 | `PlantEndpoint` is given a `roots` argument it doesn't take |
+
+- The other 29 are assertions about behaviour or numbers, an `IndexError` and a
+  missing `step`.
+
+[`known-failures.txt`](known-failures.txt) lists every failing test. CI checks
+that a run fails exactly those tests. A new failure fails the check, and so does
+a repaired test still on the list. So the list is always current, and each
+repair shows in review.
+
+## Run
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python3 tools/check_known_failures.py     # the check CI runs
+python3 -m pytest bricks/brick1_hyphal_agent.py -q   # one Brick
+```
+
+Each Brick also runs as a script (`python3 bricks/brick7_assembly_baseline.py`)
+and draws its figures with matplotlib.
+
+## Where this came from
+
+- **The full record:** the conversation and every piece of code in it,
+  DeepSeek's drafts included, are in the private Open-Inquiry repository under
+  `records/2026-12-20-conversation-code/`.
+- **What was taken:** for each Brick, the last complete version DeepSeek wrote
+  in a reply. Bricks 2 to 6 also appear later as interface summaries in the
+  documentation; those are not code.
+- **What was left out:** DeepSeek's one-line `smoke_test.py`, whose list of
+  modules was never filled in.
+
+## Licence
+
+CC0 1.0 Universal ([LICENSE](LICENSE)), chosen by Jason on 2026-12-20 to match
+the other project repositories.
+
+Working on this repository: [AGENTS.md](AGENTS.md) and [STATUS.md](STATUS.md).

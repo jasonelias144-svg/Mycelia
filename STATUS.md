@@ -1,0 +1,24 @@
+# Status: Mycelia
+
+**What this is:** the artificial mycelial network the founder designed with
+DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
+2026-12-20. **Updated:** 2026-12-20 UTC by Claude (AI).
+
+## Now
+
+- The 37 Bricks are on the branch `claude/bricks-from-the-conversation`, exactly as written. 361 of their 464 tests pass and 103 fail (`known-failures.txt`).
+- CI (`.github/workflows/test.yml`) checks that a run fails exactly the listed tests.
+
+## Next
+
+1. Repair the failures, starting with the interface mismatches in Bricks 3 to 9 that carry forward. Each repair takes its tests off the list.
+2. Connect Mycelia with the work it grew alongside: Gemini's MycoNet and MycoLink, which are moving from the Glion repository into the separate `MycoNet` repository.
+
+## Open questions
+
+- None.
+
+## Log
+
+- 2026-12-20 UTC · Claude (AI): Jason chose CC0 1.0. The licence went to `main` alone as the first commit, and the Bricks follow in a pull request.
+- 2026-12-20 UTC · Claude (AI): took the 37 Bricks from the conversation record at Jason's request, ran their tests for the first time, and recorded which fail.
