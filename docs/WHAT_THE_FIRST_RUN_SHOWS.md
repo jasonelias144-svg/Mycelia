@@ -49,8 +49,8 @@ failures by cause.
 - **Evolution in a real simulation (Brick 29).** A high-bias and a low-bias
   spore get exactly the same fitness (−46.8 each), so the simulation's fitness
   doesn't respond to bias at all. And parents are never removed, so a
-  population of 20 grows to 120. The "phylogenetic learning" result rests on
-  neither.
+  population of 20 grows to 120. So the "phylogenetic learning" result is not
+  supported.
 - **Trust inheritance (Brick 30)** never ran. 11 of its 15 tests fail as soon
   as they build an endpoint, because they give `PlantEndpoint` a `roots`
   argument it doesn't take.
