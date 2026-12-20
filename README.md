@@ -16,9 +16,10 @@ one Python file. It wraps the Bricks before it, and carries its own tests.
 | 23–30 | Equipotential substrate clusters; cluster-level signals, trade and quorum; spore dispersal and serialization; cluster spores; selection and evolution; the protocol serialized |
 | 31–37 | The world: several resources, terrain and barriers, time, hazards, a control console, 3D fields and a 3D agent |
 
-The founder's definition, from the conversation: a Brick is "an independent
-functional unit with its own set of tests and capacity to combine with the other
-Bricks, keeping each unit's functionality and test ability separate."
+The founder's definition, from the conversation: a Brick is meant "in the
+general form as independent functional unit with its own set of tests and
+capacity to combine with the other Bricks, keeping each units functionality and
+test ability separate."
 
 The documentation DeepSeek wrote alongside is in [`docs/`](docs/):
 
@@ -31,9 +32,9 @@ The documentation DeepSeek wrote alongside is in [`docs/`](docs/):
 - [`docs/WHAT_THE_FIRST_RUN_SHOWS.md`](docs/WHAT_THE_FIRST_RUN_SHOWS.md): which
   of the documented claims held when the code first ran.
 
-In the conversation, the overview and the per-Brick sections were partly copied
-from the app's displayed text, so after their first code example some headings
-and tables lost their Markdown formatting. They are kept as recorded.
+In the record, the overview and the per-Brick sections lose their Markdown
+formatting after their first code example: some headings and tables appear as
+plain lines. They are kept as recorded.
 
 ## State: as written, partly working
 

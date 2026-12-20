@@ -51,9 +51,9 @@ failures by cause.
   doesn't respond to bias at all. And parents are never removed, so a
   population of 20 grows to 120. The "phylogenetic learning" result rests on
   neither.
-- **Trust inheritance (Brick 30)** never ran. 11 of its 15 tests stop at the
-  first line, because they give `PlantEndpoint` a `roots` argument it doesn't
-  take.
+- **Trust inheritance (Brick 30)** never ran. 11 of its 15 tests fail as soon
+  as they build an endpoint, because they give `PlantEndpoint` a `roots`
+  argument it doesn't take.
 - **3D (Bricks 36–37)** mostly never ran. 3D sources can't be placed, because
   the 3D fields don't accept a `z` in `add_gaussian` or `consume`. So the 3D
   navigation results were never measured either.
