@@ -150,22 +150,23 @@ can't be finished.
   written. It steps the plain agent and the façade alternately on one shared
   random stream, so their noise differs from the first step. Run one after the
   other from the same seed, they still end apart, at (58.41, 53.68) and
-  (58.30, 53.84), for two reasons in the Bricks' own defaults. The plain
-  agent's consumption rate is 0.005 and the façade's 0.004, so their energy
-  differs from step 1 (0.889100 against 0.889148). And Brick 4 draws a random
-  number at every branching check even when the branching probability is 0 (9
-  times here, the first at step 87), which shifts the shared stream. With both
-  removed, the two sequential runs are identical. So this failure is about
-  defaults and test design, not behaviour: the façade wraps the same
-  mechanics.
+  (58.30, 53.84), because Brick 4 draws a random number whenever an agent
+  passes its other branching conditions, even when the branching probability
+  is 0 (9 times here, at steps 87 to 95), which shifts the shared stream.
+  Their energy also differs from step 1 (0.889100 against 0.889148), because
+  the plain agent's default consumption rate is 0.005 and the façade's 0.004;
+  that changes no position. With both removed, the two sequential runs are
+  identical. So this failure is about that stray draw, a default and the
+  test's design, not behaviour: the façade wraps the same mechanics.
 - **Learning and damage (Brick 9, 3 tests):** untested rather than refuted.
   Every trial times out at 300 steps without coming within 5 units of the
   source, so both sides of each comparison are 300, and the tests can't tell
   learning from no learning. The colony does follow the gradient. In seed 0's
   first trial its agent, starting at (10, 10), turns to the source's bearing,
   about 0.81 radians, and closes from 99.0 to 73.4 units. Then it runs out of
-  energy (0.155 at step 50, 0 by step 100) and stops; with its sensing switched
-  off, it heads off at 0.10 radians instead. In the second trial (seeds 0 to
+  energy (0.165 after 50 steps, 0 after 77) and stops: its starting energy
+  carries it 26 units, and coming within 5 units of the source needs 94. With
+  its sensing switched off, it heads off at 0.10 radians instead. In the second trial (seeds 0 to
   2) it starts with no energy, doesn't move, and dies at its 116th step. In
   both damage tests the colony is already gone after training (population 1,
   0, 0 over the three training trials, for seeds 0 to 2), so the damage falls
