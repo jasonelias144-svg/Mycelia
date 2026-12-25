@@ -69,7 +69,8 @@ Run here for the first time, on Python 3.11:
   37 gives `TerrainField.consume` a `z`).
 
 (These first-run counts were corrected on 2026-12-25: the first version
-said 16, 74 and 29, and left out the four single interface errors.)
+said 16, 74 and 29, "an `IndexError`" and "a missing `step`" (there are two
+of each), and left out the four single interface errors.)
 
 **Since then (2026-12-25):** three repairs, each marked "Repair (Claude,
 2026-12-25)" in the code and none changing a test's assertion. Brick 6 now

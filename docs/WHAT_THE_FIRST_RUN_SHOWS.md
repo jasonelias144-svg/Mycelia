@@ -23,8 +23,9 @@ and which claims were never measured.
 **Update, 2026-12-25.** After three small repairs since this first run (OP-45),
 33 more tests pass, so the picture for Bricks 5 to 13 has changed. The
 sections below record the first run as it was; "After the first repairs" at
-the end says what changed, and corrects what this note got wrong: four of the
-claims it lists as failed had never run.
+the end says what changed, and corrects what this note got wrong: many of the
+failures it lists, all of those in Bricks 8, 9 and 22 among them, had never
+run.
 
 ## By cycle
 
@@ -110,22 +111,29 @@ What changed:
   branching frozen at the moment of damage doesn't. **Brick 7** passes 8 of 9.
 - **Loops grow over time (Brick 11)** now passes, but the evidence is weak.
   The test asks only for alpha above 0.05. After its 400 steps the 80 live
-  agents have 2,966 cross-links of the 3,160 possible, so the network is
-  almost complete and alpha is 19.1, far outside the 0 to 1 range the formula
-  has for a planar network.
-- **Correction:** four claims listed above as failed had never run, so they
-  were untested, not failed. Brick 8's "the full stack recovers" and Brick
-  11's loops (both now pass), and Brick 6's straighter path (now runs, and
-  fails: see below) stopped at the `sense_gradient` mismatch. Brick 13's
-  "weighted damage beating uniform damage" still hasn't run: the test stops
-  with a `TypeError`, because it gives Brick 10's `AdaptiveTransportLayer` a
-  `reinforcement` argument it doesn't take. That is an interface mismatch,
-  still to repair. Brick 18's emergent collective defence did run, and fails.
+  agents have 79 tree links and 2,966 cross-links, 3,045 links of the 3,160
+  that any two of them could have. So the network is almost complete, and alpha
+  is 19.1, far outside the 0 to 1 range the formula has for a planar network.
+- **Correction:** many failures listed above never reached their claims, so
+  they were untested, not failed. "Fails all 9" for Brick 8 and "fails all 7"
+  for Brick 9 mean that every one of those tests stopped at the
+  `sense_gradient` mismatch; Brick 8 now passes 9 of 9, and Brick 9 4 of 7.
+  "Fails all 11" for Brick 22 means every one stops where a `Mycelium` is
+  unpacked as a tuple, which is still to repair. Of the single claims listed
+  as failed, three had never run either. Brick 6's straighter path (now runs,
+  and fails: see below) and Brick 11's loops (now pass) stopped at
+  `sense_gradient`. Brick 13's "weighted damage beating uniform damage" still
+  stops with a `TypeError`, because it gives Brick 10's
+  `AdaptiveTransportLayer` a `reinforcement` argument it doesn't take; that
+  is still to repair. Brick 18's emergent collective defence did run, and
+  fails.
 - **Brick 23's** `test_cluster_in_grown_colony` also stopped at the
   `sense_gradient` mismatch. It now runs, and fails: no clusters form in the
   grown colony.
 
-What is left in Bricks 3 to 9 (7 tests) is about behaviour, not wiring:
+What is left in Bricks 3 to 9 (7 tests): three claims that don't hold at
+their settings, a test that can't pass as written, and three tests whose task
+can't be finished.
 
 - **Directional regrowth (Brick 3):** a trained agent ends at a mean y of
   30.8 over five noisy fields, and a fresh one at 30.9. The test needs the
@@ -138,23 +146,30 @@ What is left in Bricks 3 to 9 (7 tests) is about behaviour, not wiring:
   (distance covered over path length) is 0.303 with the emulator and 0.352
   without; the test needs 15% more with it. Not supported: the path was less
   straight.
-- **The façade is a pure wrapper (Brick 7):** run one after the other from the
-  same seed, after 100 steps the plain agent is at (58.41, 53.68) and the
-  façade's at (58.30, 53.84). Close, but not identical, so the façade changes
-  something. The first difference is in energy, at step 1 (0.889100 against
-  0.889148), with the positions still identical, which points at the transport
-  layer changing a lone agent's energy. Not traced further.
+- **The façade is a pure wrapper (Brick 7):** the test can't pass as
+  written. It steps the plain agent and the façade alternately on one shared
+  random stream, so their noise differs from the first step. Run one after the
+  other from the same seed, they still end apart, at (58.41, 53.68) and
+  (58.30, 53.84), for two reasons in the Bricks' own defaults. The plain
+  agent's consumption rate is 0.005 and the façade's 0.004, so their energy
+  differs from step 1 (0.889100 against 0.889148). And Brick 4 draws a random
+  number at every branching check even when the branching probability is 0 (9
+  times here, the first at step 87), which shifts the shared stream. With both
+  removed, the two sequential runs are identical. So this failure is about
+  defaults and test design, not behaviour: the façade wraps the same
+  mechanics.
 - **Learning and damage (Brick 9, 3 tests):** untested rather than refuted.
   Every trial times out at 300 steps without coming within 5 units of the
   source, so both sides of each comparison are 300, and the tests can't tell
   learning from no learning. The colony does follow the gradient. In seed 0's
   first trial its agent, starting at (10, 10), turns to the source's bearing,
-  about 0.81 radians, and closes from 98.5 to 73.4 units. Then it runs out of
+  about 0.81 radians, and closes from 99.0 to 73.4 units. Then it runs out of
   energy (0.155 at step 50, 0 by step 100) and stops; with its sensing switched
   off, it heads off at 0.10 radians instead. In the second trial (seeds 0 to
-  2) it starts with no energy, doesn't move, and dies at step 115. In both damage tests the colony is already gone after
-  training (population 1, 0, 0 over the three training trials, for seeds 0 to
-  2), so the damage falls on nothing. A task the colony can finish, with a
+  2) it starts with no energy, doesn't move, and dies at its 116th step. In
+  both damage tests the colony is already gone after training (population 1,
+  0, 0 over the three training trials, for seeds 0 to 2), so the damage falls
+  on nothing. A task the colony can finish, with a
   closer start or food on the way, would test the claims.
 
 ## Claims about novelty
