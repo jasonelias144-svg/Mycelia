@@ -38,7 +38,8 @@ plain lines. They are kept as recorded.
 
 ## State: as written, partly working
 
-The Bricks are kept exactly as DeepSeek wrote them in the conversation. Nobody
+The Bricks are kept as DeepSeek wrote them in the conversation, apart from
+three small repairs (below), each marked in the code. Nobody
 ran them during the conversation; DeepSeek's documentation gives test counts
 ("✅ 7 tests passing") that were never measured. That fits how the founder
 works with DeepSeek: the conversations are brainstorms, and the code that
@@ -60,8 +61,17 @@ Run here for the first time, on Python 3.11:
   | 11 | A `Mycelium` is unpacked as if it were a tuple |
   | 11 | `PlantEndpoint` is given a `roots` argument it doesn't take |
 
-- The other 29 are assertions about behaviour or numbers, an `IndexError` and a
-  missing `step`.
+- The other 29 are assertions about behaviour or numbers, two `IndexError`s
+  and a missing `step`.
+
+**Since then (2026-12-25):** three repairs, each marked "Repair (Claude,
+2026-12-25)" in the code and none changing a test's assertion. Brick 6 now
+wraps the sensing where Brick 3 puts it, on the `HyphalAgent` inside each
+`StructuralMemory` (31 of the 36 `sense_gradient` failures now pass), and the
+test builders in Bricks 5 and 11 give the colony a copy of the test's list of
+agents (the two `IndexError`s). **410 of the 480 tests now pass, and 70
+fail.** [`docs/WHAT_THE_FIRST_RUN_SHOWS.md`](docs/WHAT_THE_FIRST_RUN_SHOWS.md)
+says what changed and what the 7 failures left in Bricks 3 to 9 show.
 
 [`known-failures.txt`](known-failures.txt) lists every failing test. CI checks
 that a run fails exactly those tests. A new failure fails the check, and so does

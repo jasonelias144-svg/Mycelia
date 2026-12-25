@@ -20,6 +20,11 @@ So this note is not a verdict on the brainstorm. It is a map for that next
 stage: which Bricks already work and can be built on, which need real work,
 and which claims were never measured.
 
+**Update, 2026-12-25.** Three small repairs since this first run (OP-45) let
+33 more tests run as written, so the picture for Bricks 5 to 13 has changed.
+The sections below record the first run as it was; "After the first repairs"
+at the end says what changed, and corrects one thing this note got wrong.
+
 ## By cycle
 
 | Bricks | Cycle | Tests that pass |
@@ -69,6 +74,72 @@ failures by cause.
 - Several single claims fail: a straighter path in a noisy field (Brick 6),
   loops growing over time (Brick 11), weighted damage beating uniform damage
   (Brick 13), and emergent collective defence (Brick 18).
+
+## After the first repairs (2026-12-25)
+
+Claude (AI) made three repairs, each marked in the code with a "Repair
+(Claude, 2026-12-25)" comment. None changes a test's assertion or a claim.
+
+- **Brick 6** wrapped `sense_gradient` on the agents of the transport layer.
+  Those agents are Brick 3 `StructuralMemory` wrappers, and Brick 3 installs
+  its sensing on the `HyphalAgent` inside. Brick 6 now wraps that one. This
+  was the mismatch the README counts 36 failures for; 31 of them now pass.
+- **Bricks 5 and 11:** a test builder gave the colony the test's own list of
+  agents, so removing an agent from the colony also removed it from the test's
+  list, and the test then failed with an `IndexError`. Each now gives the
+  colony a copy.
+
+With these, 410 of the 480 tests pass, on Python 3.11:
+
+| Bricks | Cycle | First run | Now |
+|---|---|---:|---:|
+| 1–6 | Growth | 43 | 47 of 51 |
+| 7–13 | Maintenance | 39 | 68 of 74 |
+| 14–22 | Communication | 100 | 100 of 120 |
+| 23–26 | Clusters | 48 | 48 of 53 |
+| 27–30 | Spores and evolution | 42 | 42 of 58 |
+| 31–35 | Environment and control console | 93 | 93 of 93 |
+| 36–37 | 3D | 12 | 12 of 31 |
+| **All** | | **377** | **410 of 480** |
+
+What changed:
+
+- **Damage and healing (Brick 8) now passes all 9 tests,** including the
+  claims that the full stack recovers from damage and that a colony with
+  branching frozen at the moment of damage doesn't. **Brick 7** passes 8 of 9.
+- **Loops grow over time (Brick 11)** now passes. It was listed above among
+  the claims that failed; it had never run.
+- **Correction:** "weighted damage beating uniform damage (Brick 13)" was
+  listed above as a claim that failed. It never ran either: the test stops
+  with a `TypeError`, because it gives Brick 10's `AdaptiveTransportLayer` a
+  `reinforcement` argument it doesn't take. It is an interface mismatch, still
+  to repair.
+
+What is left in Bricks 3 to 9 (7 tests) is about behaviour, not wiring:
+
+- **Directional regrowth (Brick 3):** a trained agent ends at a mean y of
+  30.8 over five noisy fields, and a fresh one at 30.9. The test needs the
+  trained agent ahead by at least 1. Not supported.
+- **Growth in a rich field (Brick 4):** the agent is in surplus for all 200
+  steps, but its strongest directional bias reaches 0.29, just under the 0.30
+  that branching needs, so it never branches. The claim fails at these
+  settings.
+- **A straighter path in a noisy field (Brick 6):** the path's straightness
+  (distance covered over path length) is 0.303 with the emulator and 0.352
+  without; the test needs 15% more with it. Not supported: the path was less
+  straight.
+- **The façade is a pure wrapper (Brick 7):** run one after the other from the
+  same seed, after 100 steps the plain agent is at (58.41, 53.68) and the
+  façade's at (58.30, 53.84). Close, but not identical, so the façade changes
+  something. The cause hasn't been traced.
+- **Learning and damage (Brick 9, 3 tests):** untested rather than refuted.
+  The source is at (80, 80) and the colony starts at (10, 10), where the
+  nutrient is about 3.5 × 10⁻⁹ against a peak of 10, so there is no gradient to
+  follow. In every trial the colony times out at 300 steps without coming
+  within 5 units; in the persistent runs checked (seeds 0 to 2) it got no
+  closer than 73 units in the first trial and had died by the second. So both
+  sides of each comparison are 300, and the tests can't tell learning from no
+  learning. A task with a signal at the start would test the claim.
 
 ## Claims about novelty
 

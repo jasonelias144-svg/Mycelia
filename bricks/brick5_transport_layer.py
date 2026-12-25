@@ -277,7 +277,10 @@ def _build_chain(field, energies, positions=None):
         mems.append(mem)
 
     my = Mycelium(mems[0], branch_prob=0.0)
-    my.agents = mems
+    # Repair (Claude, 2026-12-25): a copy, so that removing an agent from
+    # the colony (as test_dead_agent_breaks_chain does) leaves the test's
+    # own list of agents whole.
+    my.agents = list(mems)
     my.tree = {0: None}
     for i in range(1, n):
         my.tree[i] = i - 1
