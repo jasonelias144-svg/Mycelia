@@ -166,10 +166,11 @@ can't be finished.
   about 0.81 radians, and closes from 99.0 to 73.4 units. Then it runs out of
   energy (0.165 after 50 steps, 0 after 77) and stops: its starting energy
   carries it 26 units, and coming within 5 units of the source needs 94. With
-  its sensing switched off, it heads off at 0.10 radians instead. In the second trial (seeds 0 to
-  2) it starts with no energy, doesn't move, and dies at its 116th step. In
-  both damage tests the colony is already gone after training (population 1,
-  0, 0 over the three training trials, for seeds 0 to 2), so the damage falls
+  its sensing switched off, it heads off at 0.10 radians instead. In the
+  second trial (seeds 0 to 2) it starts with no energy, doesn't move, and dies
+  at its 116th step. In both damage tests the colony is already gone after
+  training (population 1, 0, 0 over the three training trials, for seeds 0 to
+  2), so the damage falls
   on nothing. A task the colony can finish, with a
   closer start or food on the way, would test the claims.
 
