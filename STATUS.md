@@ -22,6 +22,7 @@ by Claude (AI).
 
 ## Log
 
+- 2026-12-25 UTC · Claude (AI): OP-45 merged (#5, `ae5ecfb`) after four independent reviews; the fourth review's three wording notes (Brick 7's closing sentence, when Brick 9's agent stops, a wrap) followed.
 - 2026-12-25 UTC · Claude (AI): OP-45. Repaired the interface mismatches in Bricks 3 to 9: Brick 6 wraps the sensing on the `HyphalAgent` inside each Brick 3 `StructuralMemory`, and the test builders in Bricks 5 and 11 give the colony a copy of the test's list. 33 tests now pass (410 of 480), with no new failure; Brick 8 passes all 9. Corrected the first-run note (every first-run failure in Bricks 8, 9 and 22, and three single claims, in Bricks 6, 11 and 13, had never run) and the README's first-run counts (17, 75 and 28, not 16, 74 and 29). Recorded what the 7 failures left in Bricks 3 to 9 show, after its independent reviews corrected my readings of Bricks 7 and 9.
 - 2026-12-21 UTC · Claude (AI): the Next items name their task-board IDs (P11).
 - 2026-12-20 UTC · Claude (AI): said in the README and the first-run note how to read them: the DeepSeek conversations are brainstorms, and the note is a map for the next stage, not a verdict (policy-handbook decision 0015).

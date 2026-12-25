@@ -156,22 +156,23 @@ can't be finished.
   Their energy also differs from step 1 (0.889100 against 0.889148), because
   the plain agent's default consumption rate is 0.005 and the façade's 0.004;
   that changes no position. With both removed, the two sequential runs are
-  identical. So this failure is about that stray draw, a default and the
-  test's design, not behaviour: the façade wraps the same mechanics.
+  identical. So the test fails because of that stray draw and its own
+  design, not behaviour: the façade wraps the same mechanics. The different
+  default rate is a separate difference, which the test doesn't check.
 - **Learning and damage (Brick 9, 3 tests):** untested rather than refuted.
   Every trial times out at 300 steps without coming within 5 units of the
   source, so both sides of each comparison are 300, and the tests can't tell
   learning from no learning. The colony does follow the gradient. In seed 0's
   first trial its agent, starting at (10, 10), turns to the source's bearing,
-  about 0.81 radians, and closes from 99.0 to 73.4 units. Then it runs out of
-  energy (0.165 after 50 steps, 0 after 77) and stops: its starting energy
-  carries it 26 units, and coming within 5 units of the source needs 94. With
+  about 0.81 radians, and closes from 99.0 to 73.4 units. Then its energy
+  runs low (0.165 after 50 steps), and it stops after 58 steps, its energy
+  reaching 0 after 77: its starting energy carries it 26 units, and coming
+  within 5 units of the source needs 94. With
   its sensing switched off, it heads off at 0.10 radians instead. In the
   second trial (seeds 0 to 2) it starts with no energy, doesn't move, and dies
   at its 116th step. In both damage tests the colony is already gone after
   training (population 1, 0, 0 over the three training trials, for seeds 0 to
-  2), so the damage falls
-  on nothing. A task the colony can finish, with a
+  2), so the damage falls on nothing. A task the colony can finish, with a
   closer start or food on the way, would test the claims.
 
 ## Claims about novelty
