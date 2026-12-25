@@ -2,7 +2,8 @@
 
 **What this is:** the artificial mycelial network the founder designed with
 DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
-2026-12-20. **Updated:** 2026-12-20 UTC by Claude (AI).
+2026-12-20, with three small repairs on 2026-12-25. **Updated:** 2026-12-25 UTC
+by Claude (AI).
 
 ## Now
 
@@ -12,7 +13,7 @@ DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
 
 ## Next
 
-1. Repair the interface mismatches still left: the 3D fields don't take a `z` (16 failures), a `Mycelium` is unpacked as a tuple (11), `PlantEndpoint` is given `roots` (11), and Brick 13 gives Brick 10's transport a `reinforcement` argument. Each repair takes its tests off the list. The 7 failures left in Bricks 3 to 9 are claims, not wiring; Brick 9's three need a task with a signal at the start before they test anything.
+1. Repair the interface mismatches still left: the 3D fields don't take a `z` (18 failures: 17 in `add_gaussian`, 1 in `consume`), a `Mycelium` is unpacked as a tuple (11), `PlantEndpoint` is given `roots` (11), a Brick 23 test helper has no `step` (2), and one test each for Brick 13's `reinforcement` argument, Brick 15's `cross_edges` and Brick 36's `active_hazards`. Each repair takes its tests off the list. The 7 failures left in Bricks 3 to 9 are claims, not wiring; Brick 9's three need a task the colony can finish (a closer start, or food on the way) before they test anything.
 2. Connect Mycelia with the work it grew alongside: Gemini's MycoNet and MycoLink, now in the separate `MycoNet` repository. (OP-46)
 
 ## Open questions
@@ -21,7 +22,7 @@ DeepSeek, 37 Bricks (README.md). **State:** the Bricks as written, first run on
 
 ## Log
 
-- 2026-12-25 UTC · Claude (AI): OP-45. Repaired the interface mismatches in Bricks 3 to 9: Brick 6 wraps the sensing on the `HyphalAgent` inside each Brick 3 `StructuralMemory`, and the test builders in Bricks 5 and 11 give the colony a copy of the test's list. 33 tests now pass (410 of 480), with no new failure; Brick 8 passes all 9. Corrected the first-run note: Brick 13's "weighted beats uniform" never ran. Recorded what the 7 failures left in Bricks 3 to 9 show.
+- 2026-12-25 UTC · Claude (AI): OP-45. Repaired the interface mismatches in Bricks 3 to 9: Brick 6 wraps the sensing on the `HyphalAgent` inside each Brick 3 `StructuralMemory`, and the test builders in Bricks 5 and 11 give the colony a copy of the test's list. 33 tests now pass (410 of 480), with no new failure; Brick 8 passes all 9. Corrected the first-run note (four claims listed as failed had never run: Bricks 6, 8, 11 and 13) and the README's first-run counts (17, 75 and 28, not 16, 74 and 29). Recorded what the 7 failures left in Bricks 3 to 9 show, after its independent review corrected my reading of Brick 9.
 - 2026-12-21 UTC · Claude (AI): the Next items name their task-board IDs (P11).
 - 2026-12-20 UTC · Claude (AI): said in the README and the first-run note how to read them: the DeepSeek conversations are brainstorms, and the note is a map for the next stage, not a verdict (policy-handbook decision 0015).
 - 2026-12-20 UTC · Claude (AI): read the conversation record in full. The copies of DeepSeek's documentation had stopped at the first code example inside each section; rebuilt them from the record, added their full reference as `docs/ARCHITECTURE.md`, and appended Brick 31's tests, which sat in a separate code block (all 16 pass). Added `docs/WHAT_THE_FIRST_RUN_SHOWS.md`.

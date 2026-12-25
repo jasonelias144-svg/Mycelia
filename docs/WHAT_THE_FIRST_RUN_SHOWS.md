@@ -20,10 +20,11 @@ So this note is not a verdict on the brainstorm. It is a map for that next
 stage: which Bricks already work and can be built on, which need real work,
 and which claims were never measured.
 
-**Update, 2026-12-25.** Three small repairs since this first run (OP-45) let
-33 more tests run as written, so the picture for Bricks 5 to 13 has changed.
-The sections below record the first run as it was; "After the first repairs"
-at the end says what changed, and corrects one thing this note got wrong.
+**Update, 2026-12-25.** After three small repairs since this first run (OP-45),
+33 more tests pass, so the picture for Bricks 5 to 13 has changed. The
+sections below record the first run as it was; "After the first repairs" at
+the end says what changed, and corrects what this note got wrong: four of the
+claims it lists as failed had never run.
 
 ## By cycle
 
@@ -107,19 +108,28 @@ What changed:
 - **Damage and healing (Brick 8) now passes all 9 tests,** including the
   claims that the full stack recovers from damage and that a colony with
   branching frozen at the moment of damage doesn't. **Brick 7** passes 8 of 9.
-- **Loops grow over time (Brick 11)** now passes. It was listed above among
-  the claims that failed; it had never run.
-- **Correction:** "weighted damage beating uniform damage (Brick 13)" was
-  listed above as a claim that failed. It never ran either: the test stops
+- **Loops grow over time (Brick 11)** now passes, but the evidence is weak.
+  The test asks only for alpha above 0.05. After its 400 steps the 80 live
+  agents have 2,966 cross-links of the 3,160 possible, so the network is
+  almost complete and alpha is 19.1, far outside the 0 to 1 range the formula
+  has for a planar network.
+- **Correction:** four claims listed above as failed had never run, so they
+  were untested, not failed. Brick 8's "the full stack recovers" and Brick
+  11's loops (both now pass), and Brick 6's straighter path (now runs, and
+  fails: see below) stopped at the `sense_gradient` mismatch. Brick 13's
+  "weighted damage beating uniform damage" still hasn't run: the test stops
   with a `TypeError`, because it gives Brick 10's `AdaptiveTransportLayer` a
-  `reinforcement` argument it doesn't take. It is an interface mismatch, still
-  to repair.
+  `reinforcement` argument it doesn't take. That is an interface mismatch,
+  still to repair. Brick 18's emergent collective defence did run, and fails.
+- **Brick 23's** `test_cluster_in_grown_colony` also stopped at the
+  `sense_gradient` mismatch. It now runs, and fails: no clusters form in the
+  grown colony.
 
 What is left in Bricks 3 to 9 (7 tests) is about behaviour, not wiring:
 
 - **Directional regrowth (Brick 3):** a trained agent ends at a mean y of
   30.8 over five noisy fields, and a fresh one at 30.9. The test needs the
-  trained agent ahead by at least 1. Not supported.
+  trained agent ahead by more than 1. Not supported.
 - **Growth in a rich field (Brick 4):** the agent is in surplus for all 200
   steps, but its strongest directional bias reaches 0.29, just under the 0.30
   that branching needs, so it never branches. The claim fails at these
@@ -131,15 +141,21 @@ What is left in Bricks 3 to 9 (7 tests) is about behaviour, not wiring:
 - **The façade is a pure wrapper (Brick 7):** run one after the other from the
   same seed, after 100 steps the plain agent is at (58.41, 53.68) and the
   façade's at (58.30, 53.84). Close, but not identical, so the façade changes
-  something. The cause hasn't been traced.
+  something. The first difference is in energy, at step 1 (0.889100 against
+  0.889148), with the positions still identical, which points at the transport
+  layer changing a lone agent's energy. Not traced further.
 - **Learning and damage (Brick 9, 3 tests):** untested rather than refuted.
-  The source is at (80, 80) and the colony starts at (10, 10), where the
-  nutrient is about 3.5 × 10⁻⁹ against a peak of 10, so there is no gradient to
-  follow. In every trial the colony times out at 300 steps without coming
-  within 5 units; in the persistent runs checked (seeds 0 to 2) it got no
-  closer than 73 units in the first trial and had died by the second. So both
-  sides of each comparison are 300, and the tests can't tell learning from no
-  learning. A task with a signal at the start would test the claim.
+  Every trial times out at 300 steps without coming within 5 units of the
+  source, so both sides of each comparison are 300, and the tests can't tell
+  learning from no learning. The colony does follow the gradient. In seed 0's
+  first trial its agent, starting at (10, 10), turns to the source's bearing,
+  about 0.81 radians, and closes from 98.5 to 73.4 units. Then it runs out of
+  energy (0.155 at step 50, 0 by step 100) and stops; with its sensing switched
+  off, it heads off at 0.10 radians instead. In the second trial (seeds 0 to
+  2) it starts with no energy, doesn't move, and dies at step 115. In both damage tests the colony is already gone after
+  training (population 1, 0, 0 over the three training trials, for seeds 0 to
+  2), so the damage falls on nothing. A task the colony can finish, with a
+  closer start or food on the way, would test the claims.
 
 ## Claims about novelty
 
