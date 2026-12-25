@@ -184,7 +184,9 @@ def _build_two_siblings(field):
         mem.generation = 0 if i == 0 else 1
         mems.append(mem)
     my = Mycelium(mems[0], branch_prob=0.0, bias_threshold=float("inf"))
-    my.agents = mems
+    # Repair (Claude, 2026-12-25): a copy, as in Brick 5's _build_chain, so
+    # that removing an agent from the colony leaves the test's list whole.
+    my.agents = list(mems)
     my.tree = {0: None, 1: 0, 2: 0}
     my.next_id = 3
     my.population_history = [3]

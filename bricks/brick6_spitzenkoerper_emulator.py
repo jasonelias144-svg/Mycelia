@@ -113,9 +113,15 @@ class SpitzenkoerperEmulator:
                 del self.momentum[k]
         for agent in self.transport.agents:
             if agent.agent_id not in self._wrapped_ids:
-                orig = agent.sense_gradient
+                # Repair (Claude, 2026-12-25): the transport's agents are
+                # Brick 3 StructuralMemory wrappers, and the sensing they
+                # use lives on the HyphalAgent inside (Brick 3 installs its
+                # biased sensing there). Wrap that one; an agent without an
+                # inner .agent is wrapped as before.
+                sensor = getattr(agent, "agent", agent)
+                orig = sensor.sense_gradient
                 self._originals[agent.agent_id] = orig
-                agent.sense_gradient = self._make_wrapper(agent, orig)
+                sensor.sense_gradient = self._make_wrapper(agent, orig)
                 self._wrapped_ids.add(agent.agent_id)
 
     def _make_wrapper(self, agent, original_sense):
